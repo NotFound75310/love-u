@@ -23,16 +23,14 @@
             color: #fff;
         }
 
-        /* Контейнер для сердца */
         .heart-wrapper {
             position: relative;
-            animation: appear 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
-                       pulse 1.5s infinite 1.5s ease-in-out;
+            animation: appear 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+                       pulse 1.5s infinite 1.2s ease-in-out;
             opacity: 0;
             transform: scale(0.2);
         }
 
-        /* Само сердце */
         .heart {
             background-color: #ff2a6d;
             display: inline-block;
@@ -65,11 +63,10 @@
             top: 0;
         }
 
-        /* Текст с признаниями */
         .love-text-container {
-            margin-top: 70px;
+            margin-top: 75px;
             text-align: center;
-            height: 60px;
+            min-height: 70px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -77,30 +74,29 @@
         }
 
         .love-phrase {
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 700;
+            color: #ffffff;
             letter-spacing: 1px;
-            text-shadow: 0 0 15px rgba(255, 42, 109, 0.8);
-            transition: opacity 0.6s ease, transform 0.6s ease;
-            opacity: 0;
-            transform: translateY(10px);
-        }
-
-        .love-phrase.visible {
+            text-shadow: 0 0 15px rgba(255, 42, 109, 0.9);
+            transition: opacity 0.4s ease, transform 0.4s ease;
             opacity: 1;
             transform: translateY(0);
+        }
+
+        .love-phrase.hidden {
+            opacity: 0;
+            transform: translateY(8px);
         }
 
         .lang-label {
             font-size: 13px;
             color: #ff85a2;
-            margin-top: 6px;
+            margin-top: 8px;
             text-transform: uppercase;
             letter-spacing: 2px;
-            opacity: 0.8;
         }
 
-        /* Анимации */
         @keyframes appear {
             to {
                 opacity: 1;
@@ -114,11 +110,9 @@
             100% { transform: scale(1); }
         }
 
-        /* Парящие частицы на фоне */
         .particle {
             position: absolute;
-            color: rgba(255, 42, 109, 0.4);
-            font-size: 16px;
+            color: rgba(255, 42, 109, 0.45);
             pointer-events: none;
             animation: floatUp linear infinite;
         }
@@ -143,10 +137,9 @@
     </div>
 
     <script>
-        // Инициализация Telegram Web App
         const tg = window.Telegram.WebApp;
-        tg.expand(); // Раскрываем на весь экран
-        tg.setHeaderColor('#0d0208'); // Красим шапку в цвет фона
+        tg.expand();
+        tg.setHeaderColor('#0d0208');
 
         const phrases = [
             { text: "Я люблю тебя", lang: "Русский" },
@@ -166,47 +159,36 @@
             { text: "Jeg elsker dig", lang: "Датский" }
         ];
 
-        let index = 0;
+        let index = 1;
         const phraseEl = document.getElementById('phrase');
         const langEl = document.getElementById('lang');
 
-        function showNextPhrase() {
-            phraseEl.classList.remove('visible');
+        setInterval(() => {
+            phraseEl.classList.add('hidden');
             
             setTimeout(() => {
                 phraseEl.textContent = phrases[index].text;
                 langEl.textContent = phrases[index].lang;
-                phraseEl.classList.add('visible');
+                phraseEl.classList.remove('hidden');
                 
-                // Легкая вибрация при смене слова (работает на телефонах)
                 if (tg.HapticFeedback) {
                     tg.HapticFeedback.impactOccurred('light');
                 }
 
                 index = (index + 1) % phrases.length;
-            }, 600);
-        }
+            }, 400);
+        }, 2200);
 
-        // Запускаем показ слов после появления сердца
-        setTimeout(() => {
-            showNextPhrase();
-            setInterval(showNextPhrase, 2500);
-        }, 1200);
-
-        // Создаем фоновые сердечки
-        function createParticles() {
-            for (let i = 0; i < 20; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.innerHTML = '❤';
-                particle.style.left = Math.random() * 100 + 'vw';
-                particle.style.animationDuration = (Math.random() * 5 + 4) + 's';
-                particle.style.animationDelay = (Math.random() * 5) + 's';
-                particle.style.fontSize = (Math.random() * 14 + 10) + 'px';
-                document.body.appendChild(particle);
-            }
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.innerHTML = '❤';
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.animationDuration = (Math.random() * 5 + 4) + 's';
+            particle.style.animationDelay = (Math.random() * 5) + 's';
+            particle.style.fontSize = (Math.random() * 14 + 10) + 'px';
+            document.body.appendChild(particle);
         }
-        createParticles();
     </script>
 </body>
 </html>
