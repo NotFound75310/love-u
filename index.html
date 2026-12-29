@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для тебя ❤️</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: radial-gradient(circle at center, #2b0918 0%, #0d0208 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #fff;
+        }
+
+        /* Контейнер для сердца */
+        .heart-wrapper {
+            position: relative;
+            animation: appear 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+                       pulse 1.5s infinite 1.5s ease-in-out;
+            opacity: 0;
+            transform: scale(0.2);
+        }
+
+        /* Само сердце */
+        .heart {
+            background-color: #ff2a6d;
+            display: inline-block;
+            height: 100px;
+            margin: 0 10px;
+            position: relative;
+            top: 0;
+            transform: rotate(-45deg);
+            width: 100px;
+            box-shadow: 0 0 40px #ff2a6d, 0 0 80px #ff2a6d;
+        }
+
+        .heart:before,
+        .heart:after {
+            content: "";
+            background-color: #ff2a6d;
+            border-radius: 50%;
+            height: 100px;
+            position: absolute;
+            width: 100px;
+        }
+
+        .heart:before {
+            top: -50px;
+            left: 0;
+        }
+
+        .heart:after {
+            left: 50px;
+            top: 0;
+        }
+
+        /* Текст с признаниями */
+        .love-text-container {
+            margin-top: 70px;
+            text-align: center;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .love-phrase {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(255, 42, 109, 0.8);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .love-phrase.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .lang-label {
+            font-size: 13px;
+            color: #ff85a2;
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        /* Анимации */
+        @keyframes appear {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        /* Парящие частицы на фоне */
+        .particle {
+            position: absolute;
+            color: rgba(255, 42, 109, 0.4);
+            font-size: 16px;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="heart-wrapper">
+        <div class="heart"></div>
+    </div>
+
+    <div class="love-text-container">
+        <div id="phrase" class="love-phrase">Я люблю тебя</div>
+        <div id="lang" class="lang-label">Русский</div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Раскрываем на весь экран
+        tg.setHeaderColor('#0d0208'); // Красим шапку в цвет фона
+
+        const phrases = [
+            { text: "Я люблю тебя", lang: "Русский" },
+            { text: "I love you", lang: "Английский" },
+            { text: "Je t'aime", lang: "Французский" },
+            { text: "Te amo", lang: "Испанский" },
+            { text: "Ti amo", lang: "Итальянский" },
+            { text: "Ich liebe dich", lang: "Немецкий" },
+            { text: "愛してる (Aishiteru)", lang: "Японский" },
+            { text: "사랑해 (Saranghae)", lang: "Корейский" },
+            { text: "我爱你 (Wǒ ài nǐ)", lang: "Китайский" },
+            { text: "أحبك (Uhibbuka)", lang: "Арабский" },
+            { text: "Seni seviyorum", lang: "Турецкий" },
+            { text: "Eu te amo", lang: "Португальский" },
+            { text: "Σ'αγαπώ (S'agapó)", lang: "Греческий" },
+            { text: "Kocham cię", lang: "Польский" },
+            { text: "Jeg elsker dig", lang: "Датский" }
+        ];
+
+        let index = 0;
+        const phraseEl = document.getElementById('phrase');
+        const langEl = document.getElementById('lang');
+
+        function showNextPhrase() {
+            phraseEl.classList.remove('visible');
+            
+            setTimeout(() => {
+                phraseEl.textContent = phrases[index].text;
+                langEl.textContent = phrases[index].lang;
+                phraseEl.classList.add('visible');
+                
+                // Легкая вибрация при смене слова (работает на телефонах)
+                if (tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('light');
+                }
+
+                index = (index + 1) % phrases.length;
+            }, 600);
+        }
+
+        // Запускаем показ слов после появления сердца
+        setTimeout(() => {
+            showNextPhrase();
+            setInterval(showNextPhrase, 2500);
+        }, 1200);
+
+        // Создаем фоновые сердечки
+        function createParticles() {
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.innerHTML = '❤';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDuration = (Math.random() * 5 + 4) + 's';
+                particle.style.animationDelay = (Math.random() * 5) + 's';
+                particle.style.fontSize = (Math.random() * 14 + 10) + 'px';
+                document.body.appendChild(particle);
+            }
+        }
+        createParticles();
+    </script>
+</body>
+</html>
